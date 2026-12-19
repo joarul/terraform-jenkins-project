@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                sh 'terraform init'
+            }
+        }
+
+        stage('Terraform Validate') {
+            steps {
+                sh 'terraform validate'
+            }
+        }
+
+        stage('Terraform Destroy Plan') {
+            steps {
+                sh 'terraform plan -destroy -out=destroy.tfplan'
+            }
+        }
+
+        stage('Manual Approval') {
+            steps {
+                input message: 'Are you sure you want to destroy EC2?'
+            }
+        }
+
+        stage('Terraform Destroy') {
+            steps {
+                sh 'terraform apply -auto-approve destroy.tfplan'
+            }
+        }
+    }
+}
